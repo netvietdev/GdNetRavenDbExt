@@ -69,8 +69,8 @@ public abstract class RavenDbRepositoryBase<TAggregate, TId>(IAsyncDocumentSessi
 
     public override async Task<PaginatedResult<TAggregate>> GetListAsync(int? page, int? pageSize, CancellationToken cancellationToken = default)
     {
-        var query = documentSession.Query<TAggregate>();
+        var query = documentSession.Query<TAggregate>().Statistics(out var stats);
 
-        return await query.GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault());
+        return await query.GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault(), stats);
     }
 }

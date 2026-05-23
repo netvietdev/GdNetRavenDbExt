@@ -7,16 +7,16 @@ namespace GdNetRavenDbExt.Queries;
 
 using GdNetDDD.Domain.Queries;
 
-public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSession documentSession, string indexName)
-    : IGenericEntityQuery<TEntity>, IGenericEntitySearch<TEntity>
+public abstract class RavenDbEntityQueryAndSearchBase<TEntity, TQueryEntity>(IAsyncDocumentSession documentSession, string indexName)
+    : IGenericEntityQuery<TEntity, TQueryEntity>, IGenericEntitySearch<TEntity, TQueryEntity>
         where TEntity : IEntity
 {
     protected IAsyncDocumentSession DocumentSession => documentSession;
 
     public Task<PaginatedResult<TEntity>> FilterAsync(string value, IEnumerable<string> filterableFields, int? page, int? pageSize,
-        params SortOption<TEntity>[] sortOptions)
+        params SortOption<TQueryEntity>[] sortOptions)
     {
-        var query = GetSearchableQuery();
+        var query = GetSearchableQuery(out var stats);
 
         foreach (var fieldName in filterableFields)
         {
@@ -24,13 +24,14 @@ public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSes
         }
 
         return query.ApplySortOptions(sortOptions)
-                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault());
+                    .OfType<TEntity>()
+                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault(), stats);
     }
 
     public Task<PaginatedResult<TEntity>> FilterAsync(IEnumerable<QueryOption> filterOptions, int? page, int? pageSize,
-        params SortOption<TEntity>[] sortOptions)
+        params SortOption<TQueryEntity>[] sortOptions)
     {
-        var query = GetSearchableQuery();
+        var query = GetSearchableQuery(out var stats);
 
         foreach (var option in filterOptions)
         {
@@ -38,13 +39,14 @@ public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSes
         }
 
         return query.ApplySortOptions(sortOptions)
-                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault());
+                    .OfType<TEntity>()
+                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault(), stats);
     }
 
     public Task<PaginatedResult<TEntity>> SearchAsync(string ftsTerms, IEnumerable<string> searchableFields, int? page, int? pageSize,
-        params SortOption<TEntity>[] sortOptions)
+        params SortOption<TQueryEntity>[] sortOptions)
     {
-        var query = GetSearchableQuery();
+        var query = GetSearchableQuery(out var stats);
 
         foreach (var fieldName in searchableFields)
         {
@@ -52,13 +54,14 @@ public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSes
         }
 
         return query.ApplySortOptions(sortOptions)
-                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault());
+                    .OfType<TEntity>()
+                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault(), stats);
     }
 
     public Task<PaginatedResult<TEntity>> SearchAsync(IEnumerable<SearchOption> searchOptions, int? page, int? pageSize,
-        params SortOption<TEntity>[] sortOptions)
+        params SortOption<TQueryEntity>[] sortOptions)
     {
-        var query = GetSearchableQuery();
+        var query = GetSearchableQuery(out var stats);
 
         foreach (var option in searchOptions)
         {
@@ -66,12 +69,13 @@ public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSes
         }
 
         return query.ApplySortOptions(sortOptions)
-                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault());
+                    .OfType<TEntity>()
+                    .GetPaginatedList(page.GetPageNumberOrDefault(), pageSize.GetPageSizeOrDefault(), stats);
     }
 
-    protected virtual IRavenQueryable<TEntity> GetSearchableQuery()
+    protected virtual IRavenQueryable<TQueryEntity> GetSearchableQuery(out QueryStatistics stats)
     {
-        return documentSession.Query<TEntity>(indexName);
+        return documentSession.Query<TQueryEntity>(indexName).Statistics(out stats);
     }
 
     protected void ValidateStringFilterOperator(QueryOperator filterOperator)
@@ -84,7 +88,7 @@ public abstract class RavenDbEntityQueryAndSearchBase<TEntity>(IAsyncDocumentSes
         }
     }
 
-    protected abstract IRavenQueryable<TEntity> ApplyFilter(IRavenQueryable<TEntity> query, string field, object value, QueryOperator filterOperator);
+    protected abstract IRavenQueryable<TQueryEntity> ApplyFilter(IRavenQueryable<TQueryEntity> query, string field, object value, QueryOperator filterOperator);
 
-    protected abstract IRavenQueryable<TEntity> ApplySearch(IRavenQueryable<TEntity> query, string field, string terms, int boost = 1);
+    protected abstract IRavenQueryable<TQueryEntity> ApplySearch(IRavenQueryable<TQueryEntity> query, string field, string terms, int boost = 1);
 }
