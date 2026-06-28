@@ -1,5 +1,6 @@
 ﻿using GdNet.Common;
 using GdNetDDD.Models;
+using GdNetRavenDbExt.Extensions;
 using Raven.Client.Documents.Linq;
 using Raven.Client.Documents.Session;
 

@@ -1,7 +1,12 @@
 Create package:
 
-dotnet pack .\GdNetRavenDbExt\GdNetRavenDbExt.csproj -c Release -p:Version=1.3.260501 -p:AssemblyVersion=1.0.0
+git tag v1.3.260701
+git push origin --tags
+
+dotnet pack .\GdNetRavenDbExt\GdNetRavenDbExt.csproj -c Release -p:Version=1.3.260701 -p:AssemblyVersion=1.0.0
+
+copy .\GdNetRavenDbExt\bin\Release\GdNetRavenDbExt.1.3.260701.nupkg D:\NuGet\LocalPackages
 
 Push the package:
 
-dotnet nuget push .\GdNetRavenDbExt\bin\Release\GdNetRavenDbExt.1.3.260501.nupkg --api-key <API_KEY> --source https://api.nuget.org/v3/index.json
+dotnet nuget push .\GdNetRavenDbExt\bin\Release\GdNetRavenDbExt.1.3.260701.nupkg --api-key <API_KEY> --source https://api.nuget.org/v3/index.json

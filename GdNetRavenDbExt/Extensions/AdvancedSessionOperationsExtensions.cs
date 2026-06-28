@@ -1,7 +1,7 @@
 ﻿using Raven.Client.Documents.Linq;
 using Raven.Client.Documents.Session;
 
-namespace GdNetRavenDbExt
+namespace GdNetRavenDbExt.Extensions
 {
     public static class AdvancedSessionOperationsExtensions
     {
