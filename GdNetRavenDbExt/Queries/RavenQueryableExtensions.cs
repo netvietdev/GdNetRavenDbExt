@@ -1,13 +1,46 @@
-﻿using Raven.Client.Documents;
-using Raven.Client.Documents.Linq;
+﻿using GdNet.Common;
 using GdNetDDD.Domain.Queries;
 using GdNetDDD.Models;
 using GdNetDDD.Models.Errors;
+using Raven.Client.Documents;
+using Raven.Client.Documents.Linq;
+using Raven.Client.Documents.Session;
 
 namespace GdNetRavenDbExt.Queries;
 
-public static class Extensions
+public static class RavenQueryableExtensions
 {
+    /// <summary>
+    /// Get a paginated list of items from the queryable source.
+    /// </summary>
+    /// <typeparam name="T">Entity type</typeparam>
+    /// <param name="query">The source query</param>
+    /// <param name="pageNumber">Page number, zero based</param>
+    /// <param name="pageSize">Page size, must be >= 1</param>
+    /// <returns>A paginated list from whole source</returns>
+    public static async Task<PaginatedResult<T>> GetPaginatedList<T>(this IRavenQueryable<T> query, int pageNumber, int pageSize, QueryStatistics stats)
+    {
+        return await ((IQueryable<T>)query).GetPaginatedList(pageNumber, pageSize, stats);
+    }
+
+    /// <summary>
+    /// Get a paginated list of items from the queryable source.
+    /// </summary>
+    /// <typeparam name="T">Entity type</typeparam>
+    /// <param name="query">The source query</param>
+    /// <param name="pageNumber">Page number, zero based</param>
+    /// <param name="pageSize">Page size, must be >= 1</param>
+    /// <returns>A paginated list from whole source</returns>
+    public static async Task<PaginatedResult<T>> GetPaginatedList<T>(this IQueryable<T> query, int pageNumber, int pageSize, QueryStatistics stats)
+    {
+        var items = await query
+            .Skip(pageNumber * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return PaginatedResult.Create(items, stats.TotalResults, pageNumber, pageSize);
+    }
+
     public static IRavenQueryable<TEntity> ApplySortOptions<TEntity>(this IRavenQueryable<TEntity> query, params SortOption<TEntity>[] sortOptions)
     {
         IRavenQueryable<TEntity> orderedQuery = null!;
@@ -37,14 +70,12 @@ public static class Extensions
     {
         if (filterOperator == QueryOperator.In)
         {
-            var statuses = (List<TStatus>)value;
-            return query.Where(t => t.Status.In(statuses));
+            return query.Where(t => t.Status.In(value));
         }
 
         if (filterOperator == QueryOperator.NotIn)
         {
-            var statuses = (List<TStatus>)value;
-            return query.Where(t => !t.Status.In(statuses));
+            return query.Where(t => !t.Status.In(value));
         }
 
         if (filterOperator == QueryOperator.Equals)

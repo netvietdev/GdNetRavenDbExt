@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="GdNetDDD" Version="2.0.260501" />
-    <PackageReference Include="RavenDB.Client" Version="7.1.8" />
+    <PackageReference Include="GdNetDDD" Version="2.1.260604" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
+    <PackageReference Include="RavenDB.Client" Version="7.1.10" />
   </ItemGroup>
 
 </Project>

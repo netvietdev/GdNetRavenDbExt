@@ -1,6 +1,7 @@
 ﻿using GdNet.Common;
 using GdNetDDD.Domain.Repositories;
 using GdNetDDD.Models;
+using GdNetRavenDbExt.Queries;
 using Raven.Client.Documents;
 using Raven.Client.Documents.Session;
 
